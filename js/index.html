@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zaza Kapetanopoulou — Fashion & Costume Design</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,500&family=Inter:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Playfair+Display:wght@600;700;800&family=Fraunces:opsz,wght@9..144,200;9..144,300;9..144,400&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+
+<div class="progress-track"><div class="progress-fill"></div></div>
+
+<div id="stage">
+
+    <!-- LANDING -->
+    <section class="card" id="card-landing">
+      <div class="card-inner">
+        <img class="bg-img" src="images/hero.jpg" alt="">
+        <div class="scrim"></div>
+
+        <div class="card-content landing-content">
+          <p class="kicker" data-bind="tagline">Fashion &amp; Costume Design</p>
+          <h1 class="display-name" data-bind="name-display">[ YOUR NAME ]</h1>
+          <p class="name-greek" data-bind="name-greek"></p>
+        </div>
+
+        <button class="swipe-hint" data-advance type="button" aria-label="Continue">
+          <span class="hint-label">Swipe</span>
+          <span class="hint-arrow" aria-hidden="true"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="card" id="card-about">
+      <div class="card-inner">
+        <div class="about-grid">
+          <div class="about-media">
+            <img src="images/about.jpg" alt="Hand-drawn ink illustration, part of the design process">
+          </div>
+          <div class="about-text">
+            <p class="kicker" data-bind="about-kicker">About</p>
+            <div class="about-body" data-bind="about-body"></div>
+          </div>
+        </div>
+        <button class="swipe-hint" data-advance type="button" aria-label="Continue to gallery">
+          <span class="hint-label">Gallery</span>
+          <span class="hint-arrow" aria-hidden="true"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- GALLERY (filmstrip is populated by engine.js from content.js) -->
+    <section class="card" id="card-gallery">
+      <div class="filmstrip" id="filmstrip"></div>
+      <button class="back-chip" data-back type="button" aria-label="Back to about">←</button>
+    </section>
+
+</div>
+
+<div class="frame" aria-hidden="true"></div>
+
+<script src="js/content.js"></script>
+<script src="js/engine.js"></script>
+</body>
+</html>

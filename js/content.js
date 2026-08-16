@@ -14,7 +14,7 @@
 const CONTENT = {
   name: "Zaza Kapetanopoulou",
   nameGreek: "Ζάζα Καπετανοπούλου",
-  tagline: "Costume & Character Design",
+  tagline: "Fashion & Costume Design",
 
   about: {
     kicker: "About",
