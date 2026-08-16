@@ -1,0 +1,440 @@
+/* ─────────────────────────────────────────────────────────
+   Structural rules shared by every theme. Themes control
+   color, type, and decoration — not layout mechanics.
+   ───────────────────────────────────────────────────────── */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Reset browser default margins on semantic elements — figure in
+   particular defaults to margin: 1em 40px in every browser, which was
+   silently adding ~40px on top of every intentional gap in the gallery
+   (portrait/stack/wide/square, collage items, etc.). Every spacing value
+   in this file is deliberate; nothing should come from user-agent
+   defaults. */
+h1, h2, p, figure, figcaption, ul {
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img { -webkit-user-drag: none; user-select: none; margin: 0; padding: 0; display: block; }
+
+button { font: inherit; background: none; border: 0; cursor: pointer; }
+a { text-decoration: none; }
+
+.progress-track {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  z-index: 60;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+}
+
+/* #stage is a REAL native horizontal scroll container — not a div we fake
+   scrolling on with transform + wheel-event math. That matters: browsers
+   only hijack a horizontal swipe as a back/forward-navigation gesture when
+   there's nothing to actually scroll. With genuine scrollable content and
+   scroll-snap, trackpad/touch/mouse-wheel input all just work, natively,
+   with correct momentum — no custom gesture code required or fightable. */
+#stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: row;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+#stage::-webkit-scrollbar { display: none; }
+
+.card {
+  position: relative;
+  flex: 0 0 100vw;
+  width: 100vw;
+  height: 100%;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always; /* a fast fling can't skip a screen — it must stop at each one */
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+}
+
+.name-line { display: block; }
+
+.card-content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(1.5rem, 5vw, 4rem);
+}
+/* The name overlaps the photo rather than sitting pinned to the bottom. */
+.landing-content { justify-content: center; }
+
+.frame {
+  position: fixed;
+  inset: 12px;
+  z-index: 70;
+  pointer-events: none;
+}
+
+.swipe-hint {
+  position: absolute;
+  right: clamp(1.25rem, 4vw, 3rem);
+  bottom: clamp(1.25rem, 4vw, 3rem);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.back-chip {
+  position: absolute;
+  left: clamp(1.25rem, 4vw, 3rem);
+  top: clamp(1.25rem, 4vw, 3rem);
+  z-index: 3;
+}
+
+.hint-arrow {
+  display: inline-block;
+  width: 34px;
+  height: 1px;
+  position: relative;
+}
+.hint-arrow::after {
+  content: "";
+  position: absolute;
+  right: 0; top: -3px;
+  width: 7px; height: 7px;
+  border-right: 1px solid currentColor;
+  border-top: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  height: 100%;
+}
+@media (max-width: 860px) {
+  .about-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 42% 58%;
+  }
+}
+
+.about-media { position: relative; overflow: hidden; }
+.about-media img {
+  width: 100%; height: 100%;
+  object-fit: cover; display: block;
+}
+
+.about-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1.75rem, 5vw, 5rem);
+  gap: 1.25rem;
+  position: relative;
+}
+
+.about-body p { margin: 0 0 1em; }
+.about-body p:last-child { margin-bottom: 0; }
+
+/* ── Gallery filmstrip ───────────────────────────────── */
+
+.filmstrip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 1.5vw;
+  padding: 0 4vw;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+.filmstrip::-webkit-scrollbar { display: none; }
+.filmstrip.is-active { opacity: 1; }
+
+/* Every gallery stop uses the same rules, everywhere: no captions, no
+   boxes/borders, no forced cropping — images are sized by height and
+   keep their natural aspect ratio (width: auto), so nothing is ever
+   cropped to fit a container. 22px clearance from the frame line, top
+   and bottom, and a flat 15px gap between images, consistently, in
+   every slide type (drawing/row/collage/band/contact alike). No
+   scroll-snap here, by request — just plain, unassisted horizontal
+   scrolling through the gallery, no snapping/settling effects. */
+.slide {
+  position: relative;
+  flex: 0 0 auto;
+  height: calc(100% - 44px);
+  margin: 22px 0;
+}
+
+/* ── Drawing — a single concept sketch preceding a project's photos ── */
+.slide-drawing {
+  display: flex;
+}
+.slide-drawing img {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+
+/* ── Row — a project's photos together, all at one uniform height ── */
+.slide-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.proj-img { height: 100%; }
+.proj-img img {
+  /* No max-width here on purpose: this is a horizontally-scrollable
+     gallery, so a wide image can just be wide — capping width while
+     height stays fixed at 100% was distorting/squashing images (most
+     visible on tablet, where the vw-based cap was small enough to bite
+     but height still demanded the image's full natural width). */
+  height: 100%;
+  width: auto;
+  display: block;
+}
+
+/* ── Collage — a loose pinboard of concept sketches ahead of a project's
+   photos. Fixed canvas, absolutely-placed prints at hand-tuned spots
+   (see COLLAGE_LAYOUT in engine.js), each with a soft drop shadow for
+   a little physicality. ─────────────────────────────────────── */
+.slide-collage {
+  position: relative;
+  width: min(72vw, 880px);
+}
+.collage-item {
+  position: absolute;
+  transition: transform .25s ease;
+}
+.collage-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Extra separation between projects — every slide that starts a new
+   project (a collage/drawing/row with nothing else before it in that
+   project) gets pushed further from whatever came before. */
+.project-start {
+  margin-left: 8vw;
+}
+/* Extra separation between a project's concept art (collage/drawing) and
+   its finished photos, within the same project. */
+.after-intro {
+  margin-left: 6vw;
+}
+
+/* ── Simple — mobile only. Below the breakpoint, engine.js flattens every
+   composition (row/band/collage) into one image per slide instead —
+   sized by width so the whole photo is always visible, clearly, one at
+   a time, rather than several images competing for a cramped screen. */
+.slide-simple img {
+  width: 88vw;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 760px) {
+  .project-start, .after-intro { margin-left: 6vw; }
+}
+
+/* ── Band — one specific, hand-built composition matching an exact
+   reference layout: a portrait shot, a stacked pair, a wide shot, then a
+   full square, in that order, 15px gaps throughout. These five images
+   were pre-cropped by hand to already fit this exact composition (see
+   content.js) — nothing here crops or resizes anything; every image
+   renders at its real aspect ratio, height-driven, uncropped. ────── */
+.slide-band {
+  display: flex;
+  align-items: stretch;
+  gap: 15px;
+  /* height/margin (22px clearance) inherited from the base .slide rule */
+}
+.band-group {
+  display: flex;
+  gap: 15px;
+  height: 100%;
+}
+.band-portrait,
+.band-wide,
+.band-square {
+  height: 100%;
+}
+.band-portrait img,
+.band-wide img,
+.band-square img {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+.band-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  height: 100%;
+  /* Without an explicit width, this column flex container was collapsing
+     to 0 width (a flexbox sizing quirk) while its children still rendered
+     at their real ~630px width, centered around that zero-width point —
+     visually shifting them ~half their own width to the right, which is
+     exactly what made the portrait↔stack gap look far bigger than 15px. */
+  width: fit-content;
+}
+.band-landscape {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.band-landscape img {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+
+/* No mobile override needed here — engine.js flattens the band
+   composition into individual .slide-simple stops below the breakpoint,
+   so this layout only ever renders at desktop sizes. */
+
+.slide-contact {
+  width: min(58vw, 520px);
+  height: 82%;
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+.contact-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
+.contact-label { display: inline-block; min-width: 6.5em; }
+
+.back-btn { margin-top: 2.5rem; opacity: .7; }
+.back-btn:hover { opacity: 1; }
+
+/* ═══════════════════════════════════════════════════════════
+   MOBILE — a completely different mode, by request: instead of
+   horizontal paging (landing → about → gallery) with its own
+   horizontally-scrolling filmstrip inside, the whole experience
+   becomes one plain vertical scroll — landing, then about, then
+   every gallery image stacked full-width, one after another, then
+   contact. #stage stays the scroll container (same element, axis
+   flipped) so nothing else about the page structure has to change.
+   engine.js already renders one image per slide below this
+   breakpoint (see isMobileLayout()) — this just lays them out
+   vertically instead of horizontally.
+   ═══════════════════════════════════════════════════════════ */
+@media (max-width: 760px) {
+  #stage {
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-snap-type: none;
+    touch-action: pan-y;
+  }
+  .card {
+    /* Reset flex: 0 0 100vw from the desktop rule — #stage is now a
+       column flex container, so that same 100vw flex-basis would apply
+       to the vertical axis instead (100vw ≈ 375px on a phone), clipping
+       #card-gallery to a tiny height via its overflow:hidden. */
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    scroll-snap-align: none;
+    scroll-snap-stop: normal;
+  }
+  #card-landing, #card-about { min-height: 100vh; overflow: hidden; }
+
+  /* "Swipe"/"Gallery →" only made sense as a hint for the horizontal
+     paging gesture — on a plain vertical scroll there's nothing to hint
+     at, you just scroll like any page. */
+  .swipe-hint { display: none; }
+
+  .filmstrip {
+    position: static;
+    flex-direction: column;
+    align-items: center;
+    height: auto;
+    width: 100%;
+    padding: 8vh 0;
+    gap: 32px;
+    opacity: 1; /* no fade-in gate on mobile — it's just part of the page now */
+  }
+
+  .slide {
+    width: 100%;
+    height: auto;
+    margin: 0;
+  }
+  .slide-simple, .slide-simple-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+  }
+  .slide-simple img, .slide-simple-stack img {
+    width: 92vw;
+    height: auto;
+  }
+
+  .project-start { margin-left: 0; margin-top: 10vh; }
+  .after-intro { margin-left: 0; margin-top: 6vh; }
+
+  .slide-contact {
+    width: 100%;
+    height: auto;
+    align-items: center;
+    text-align: center;
+    padding: 10vh 8vw;
+  }
+  .contact-list { align-items: center; }
+}
